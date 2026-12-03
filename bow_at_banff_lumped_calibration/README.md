@@ -6,7 +6,7 @@ SUMMA uses hourly CAMELS-SPAT ERA5 forcing from `CAN_05BB001_lumped_2002_2009.nc
 
 Diagnostics compare simulated streamflow to observed daily flow over `2003-10-01` through `2005-09-30`, excluding the first water year as spin-up. The objective function minimizes negative KGE'.
 
-The case requires `ostrich` and `summa.exe`; see the top-level README for tested versions. Assignment instructions are provided in `ASSIGNMENT.md`, while the rubric and sample solution are provided in `RUBRIC.md` and `SOLUTION.md`, respectively.
+The case requires `Ostrich` and `summa.exe`; see the top-level README for tested versions. Assignment instructions are provided in `ASSIGNMENT.md`, while the rubric and sample solution are provided in `RUBRIC.md` and `SOLUTION.md`, respectively.
 
 ## Layout
 
@@ -45,7 +45,7 @@ Run the calibration from this directory:
 ./scripts/run_ostrich.sh
 ```
 
-The command assumes that `python`, `summa.exe`, and `ostrich` are available. Override executable paths used by calibration trials when needed:
+The command assumes that `python`, `summa.exe`, and `Ostrich` are available. Override executable paths used by calibration trials when needed:
 
 ```sh
 PYTHON=/path/to/python \

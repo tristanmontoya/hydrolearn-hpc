@@ -56,13 +56,13 @@ scripts/save_best.sh
 
 The file `ostIn.txt` defines the OSTRICH calibration workflow, which currently uses `ProgramType DDS`, meaning that the serial dynamically dimensioned search algorithm is used. The `ModelExecutable` line points to `scripts/run_trial.sh`, which runs the SUMMA model and writes the KGE' value to `results/KGE.txt`. The diagnostics compare daily streamflow from October 1, 2003, through September 30, 2005. OSTRICH formulates optimization problems as minimization problems, so `ostIn.txt` defines the negative of KGE' as the cost function and minimizes that value. This is equivalent to maximizing KGE'. The `PreserveBestModel` line points to `scripts/save_best.sh`, which copies the best trial parameter file and simulation output to the `output_archive/` directory.
 
-The `scripts/run_ostrich.sh` shell script runs the entire workflow. It launches the serial `ostrich` executable, which reads the `ostIn.txt` file and performs the calibration:
+The `scripts/run_ostrich.sh` shell script runs the entire workflow. It launches the serial `Ostrich` executable, which reads the `ostIn.txt` file and performs the calibration:
 
 ```bash
 #!/usr/bin/env bash
 set -euo pipefail
 
-ostrich
+Ostrich
 ```
 
 Your goal is to first run the unchanged serial calibration through Slurm, then modify the optimizer and launch the parallel calibration with Slurm and MPI. At this stage, focus on the structure of the serial workflow: OSTRICH chooses a candidate parameter set, `scripts/run_trial.sh` evaluates that candidate by running SUMMA and calculating KGE', and OSTRICH uses the result to choose the next candidate.
@@ -79,7 +79,7 @@ Before changing the optimizer, run the serial workflow as a scheduled Slurm job.
 #SBATCH --output=slurm-%x-%j.out
 set -euo pipefail
 
-ostrich
+Ostrich
 ```
 
 The `#SBATCH` lines request one Slurm task for the serial calibration. Submit the serial calibration from the case directory:
