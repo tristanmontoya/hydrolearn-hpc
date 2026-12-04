@@ -1,6 +1,6 @@
 # High-Performance Parallel Computing for Hydrologic Modeling
 
-This repository contains the Bow River at Banff case files for the *High-Performance Parallel Computing for Hydrologic Modeling* module on [HydroLearn](https://hydrolearn.org/), developed by Tristan Montoya, Hongli Liu, and Raymond Spiteri. Work through the following two scenarios in order, which correspond to Sections 1.5 and 1.6 of the HydroLearn module, respectively:
+This repository contains the Bow River at Banff case files for the *High-Performance Parallel Computing for Hydrologic Modeling* module on [HydroLearn](https://hydrolearn.org/), developed by Tristan Montoya, Hongli Liu, and Raymond Spiteri. Work through the following two scenarios in order, corresponding to Sections 1.5 and 1.6 of the HydroLearn module, respectively:
 
 - **[Guided Example: Parallel Execution of a Distributed Hydrologic Model](bow_at_banff_distributed_execution/EXAMPLE.md)** (75 minutes). Run a serial SUMMA-mizuRoute simulation, distribute the 52 GRUs across CPU cores, and compare runtime, speedup, and efficiency.
 - **[Learning Activity: Parallel Calibration of a Lumped Hydrologic Model](bow_at_banff_lumped_calibration/ASSIGNMENT.md)** (150 minutes, including the memo). Use SUMMA and OSTRICH to compare calibration runtimes across worker counts and prepare one technical memo with a recommendation. The [rubric](bow_at_banff_lumped_calibration/RUBRIC.md) and [example memo](bow_at_banff_lumped_calibration/SOLUTION.md) accompany this activity.
@@ -37,4 +37,4 @@ Scripts use `PYTHON` when set, otherwise `python`. SUMMA scripts use `SUMMA_EXE`
 
 ## Acknowledgements
 
-This repository was developed by [Hongli Liu](https://h294liu.github.io/) at Montana State University and [Tristan Montoya](https://tjbmontoya.com) at the University of Saskatchewan with funding support from the Cooperative Institute for [Research to Operations in Hydrology (CIROH)](https://ciroh.ua.edu/).
+Funding for this project was provided by the National Oceanic and Atmospheric Administration (NOAA), awarded to the Cooperative Institute for Research to Operations in Hydrology (CIROH) through the NOAA Cooperative Agreement with The University of Alabama, NA22NWS4320003.
