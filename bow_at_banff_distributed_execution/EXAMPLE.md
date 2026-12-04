@@ -50,7 +50,7 @@ Figure 9 shows how the workflow combines the outputs from the parallel SUMMA sim
 
 To verify consistency between serial and parallel executions, simulated streamflow is evaluated against observations at the Banff gauge using the modified Kling-Gupta efficiency (KGE'; Kling et al., 2012), which ranges from −∞ to 1, with 1 indicating perfect agreement.
 
-The evaluation uses daily streamflow from October 1, 2003, to September 30, 2005. The script `scripts/calculate_run_diagnostics.py` calculates KGE' and saves it to `results/KGE.txt` for comparison across different CPU core counts.
+The first water year (October 1, 2002, through September 30, 2003) is the spin-up period, which allows model states to adjust from their initial conditions. Only daily streamflow from the following two water years (October 1, 2003, through September 30, 2005) is used to calculate KGE'. The script `scripts/calculate_run_diagnostics.py` calculates KGE' and saves it to `results/KGE.txt` for comparison across different CPU core counts.
 
 ## 1.5.3 Running the Serial Workflow
 

@@ -4,7 +4,7 @@ This directory contains the serial SUMMA and mizuRoute example for the distribut
 
 SUMMA uses hourly CAMELS-SPAT ERA5 forcing from `CAN_05BB001_era5_distributed_2002_2009.nc`. The configured run covers `2002-10-01 00:00` through `2005-10-01 23:00` and writes daily outputs. mizuRoute routes daily `averageRoutedRunoff_mean` through the 52-segment network in `model/settings/mizuRoute/topology.nc`.
 
-Diagnostics compare simulated streamflow to observed daily flow over `2003-10-01` through `2005-09-30`, excluding the first water year as spin-up. The bundled result has KGE' `0.895356`.
+The spin-up period runs from `2002-10-01` through `2003-09-30`. Diagnostics evaluate daily streamflow at the Banff gauge only over the next two water years, from `2003-10-01` through `2005-09-30`. The bundled result has KGE' `0.895356`.
 
 The case requires `summa.exe`, `mizuRoute.exe`, and NCO; see the [repository overview](../README.md#prerequisites) for tested versions. Follow the [Section 1.5 guided example](EXAMPLE.md) to submit the serial job, split the watershed across CPU cores, and compare the measured runtimes.
 

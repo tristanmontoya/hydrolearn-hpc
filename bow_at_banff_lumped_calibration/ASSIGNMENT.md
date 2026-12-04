@@ -38,6 +38,8 @@ Figure 11 illustrates the serial calibration pattern: OSTRICH proposes one candi
 
 **Figure 11.** In serial calibration, the optimizer waits for the current model evaluation to finish before choosing the next parameter set.
 
+Each SUMMA trial starts with a one-year spin-up (October 1, 2002, through September 30, 2003) to allow model states to adjust from their initial conditions. The next two water years (October 1, 2003, through September 30, 2005) are the calibration period. Only daily streamflow from this period contributes to KGE', and the simulation stops on the last day of calibration.
+
 Calibration seeks the parameter vector $\boldsymbol{\theta}^*$ that maximizes the modified Kling-Gupta efficiency (KGE') between the simulated streamflow $\mathbf{q}_s(\boldsymbol{\theta})$ and the observed streamflow $\mathbf{q}_o$ over the calibration period ([Kling et al., 2012](https://doi.org/10.1016/j.jhydrol.2012.01.011)):
 
 $$
@@ -74,7 +76,7 @@ cat scripts/run_trial.sh
 cat scripts/save_best.sh
 ```
 
-The file `ostIn.txt` defines the OSTRICH calibration workflow, which currently uses `ProgramType DDS`, meaning that the serial dynamically dimensioned search algorithm is used. The `ModelExecutable` line points to `scripts/run_trial.sh`, which runs the SUMMA model and writes the KGE' value to `results/KGE.txt`. The diagnostics compare daily streamflow from October 1, 2003, through September 30, 2005. OSTRICH formulates optimization problems as minimization problems, so `ostIn.txt` defines the negative of KGE' as the cost function and minimizes that value. This is equivalent to maximizing KGE'. The `PreserveBestModel` line points to `scripts/save_best.sh`, which copies the best trial parameter file and simulation output to the `output_archive/` directory.
+The file `ostIn.txt` defines the OSTRICH calibration workflow, which currently uses `ProgramType DDS`, meaning that the serial dynamically dimensioned search algorithm is used. The `ModelExecutable` line points to `scripts/run_trial.sh`, which runs the SUMMA model and writes the KGE' value to `results/KGE.txt`. OSTRICH formulates optimization problems as minimization problems, so `ostIn.txt` defines the negative of KGE' as the cost function and minimizes that value. This is equivalent to maximizing KGE'. The `PreserveBestModel` line points to `scripts/save_best.sh`, which copies the best trial parameter file and simulation output to the `output_archive/` directory.
 
 The `scripts/run_ostrich.sh` shell script runs the entire workflow. The serial executable reads `ostIn.txt` and performs the calibration. On the virtual cluster, use the case-sensitive name `Ostrich` when preparing the batch script:
 
