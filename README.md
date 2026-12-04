@@ -1,19 +1,28 @@
 # High-Performance Parallel Computing for Hydrologic Modeling
 
-This repository contains data and scripts related to the *High-Performance Parallel Computing for Hydrologic Modeling* module on [HydroLearn](https://hydrolearn.org/). The activity focuses on running the SUMMA hydrologic model for the Bow River at Banff, Alberta, Canada, with two example cases:
-- [Distributed model execution with SUMMA and mizuRoute](https://github.com/tristanmontoya/hydrolearn-hpc/tree/main/bow_at_banff_distributed_execution)
-- [Lumped model calibration with SUMMA and OSTRICH](https://github.com/tristanmontoya/hydrolearn-hpc/tree/main/bow_at_banff_lumped_calibration)
+This repository contains the Bow River at Banff case files for the *High-Performance Parallel Computing for Hydrologic Modeling* module on [HydroLearn](https://hydrolearn.org/). Work through the two sections in order:
+
+1. **[Section 1.5. Guided example: Parallel execution of a distributed hydrologic model](bow_at_banff_distributed_execution/EXAMPLE.md)** (75 minutes). Run a serial SUMMA-mizuRoute simulation, distribute the 52 GRUs across CPU cores, and compare runtime, speedup, and efficiency.
+2. **[Section 1.6. Learning activity: Parallel calibration of a lumped hydrologic model](bow_at_banff_lumped_calibration/ASSIGNMENT.md)** (150 minutes, including the memo). Use SUMMA and OSTRICH to compare calibration runtimes across worker counts and prepare one technical memo with a recommendation. The [rubric](bow_at_banff_lumped_calibration/RUBRIC.md) and [example memo](bow_at_banff_lumped_calibration/SOLUTION.md) accompany this activity.
 
 Much of the content in this repository is based on the original SUMMA parameter estimation workflows provided at https://github.com/CH-Earth/summa_calib, adapted for use in the HydroLearn HPC course and execution on the [virtual HPC cluster](https://github.com/tristanmontoya/vhpc-hydrotools).
 
+## Module learning objectives
+
+By the end of the module, learners will be able to:
+
+1. Analyze the computational structure of a hydrologic modeling workflow in order to design a scalable parallel execution strategy that improves runtime and resource utilization.
+2. Produce reusable, automated, and well-documented job scripts to implement a given parallel execution strategy on an HPC system.
+3. Assess alternative HPC execution strategies in terms of speedup and parallel efficiency, and interpret the results in relation to workflow characteristics and execution strategy.
+
 ## Prerequisites
 
-The examples use the following tools, which are pre-installed on the virtual HPC cluster:
+The virtual HPC cluster includes Slurm and the modeling tools below. On another cluster, use a shared working directory and a Slurm installation with MPI support for the calibration activity.
 
 - Python 3.12 for repository scripts (available from [python.org/downloads](https://www.python.org/downloads/) or a version/package manager like `pyenv`, `conda`, or `uv`).
 - `summa.exe` for SUMMA model execution (tested with `v3.3.0`; available at [CH-Earth/summa](https://github.com/CH-Earth/summa)).
 - `mizuRoute.exe` for routing model execution (tested with `v1.2.3`; available at [ESCOMP/mizuRoute](https://github.com/ESCOMP/mizuRoute)) plus NCO commands `ncks`, `ncap2`, and `ncrcat` for the distributed execution case (available via `apt install nco` on Ubuntu/Debian or `brew install nco` on macOS).
-- `Ostrich` for the lumped calibration case (tested with source release `v21.03.16`; available at [DOI-BOR/ostrich](https://github.com/DOI-BOR/ostrich), although note that the calibration logs report the version number as the compilation date rather than the source tag).
+- `Ostrich` for serial calibration and `OstrichMPI` for the parallel DDS worker-count study (tested with source release `v21.03.16`; available at [DOI-BOR/ostrich](https://github.com/DOI-BOR/ostrich), although note that the calibration logs report the version number as the compilation date rather than the source tag).
 
 The Python scripts are tested with Python 3.12, and the required packages are listed in `requirements.txt`. To create a local virtual environment and install the required packages, run:
 

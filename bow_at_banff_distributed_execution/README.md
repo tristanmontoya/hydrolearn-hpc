@@ -6,7 +6,7 @@ SUMMA uses hourly CAMELS-SPAT ERA5 forcing from `CAN_05BB001_era5_distributed_20
 
 Diagnostics compare simulated streamflow to observed daily flow over `2003-10-01` through `2005-09-30`, excluding the first water year as spin-up. The bundled result has KGE' `0.895356`.
 
-The case requires `summa.exe`, `mizuRoute.exe`, and NCO; see the top-level `README.md` for tested versions. Assignment instructions are provided in `ASSIGNMENT.md`, while the rubric and sample solution are provided in `RUBRIC.md` and `SOLUTION.md`, respectively.
+The case requires `summa.exe`, `mizuRoute.exe`, and NCO; see the [repository overview](../README.md#prerequisites) for tested versions. Follow the [Section 1.5 guided example](EXAMPLE.md) to submit the serial job, split the watershed across CPU cores, and compare the measured runtimes.
 
 ## Layout
 
@@ -38,7 +38,7 @@ bow_at_banff_distributed_execution/
 
 ## Serial Execution
 
-Run the model from this directory:
+For a direct serial run on a local machine or within a suitable compute allocation, run the model from this directory:
 
 ```sh
 ./scripts/run_SUMMA_mizuRoute.sh
