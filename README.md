@@ -2,12 +2,12 @@
 
 This repository contains the Bow River at Banff case files for the *High-Performance Parallel Computing for Hydrologic Modeling* module on [HydroLearn](https://hydrolearn.org/). Work through the two sections in order:
 
-1. **[Section 1.5. Guided example: Parallel execution of a distributed hydrologic model](bow_at_banff_distributed_execution/EXAMPLE.md)** (75 minutes). Run a serial SUMMA-mizuRoute simulation, distribute the 52 GRUs across CPU cores, and compare runtime, speedup, and efficiency.
-2. **[Section 1.6. Learning activity: Parallel calibration of a lumped hydrologic model](bow_at_banff_lumped_calibration/ASSIGNMENT.md)** (150 minutes, including the memo). Use SUMMA and OSTRICH to compare calibration runtimes across worker counts and prepare one technical memo with a recommendation. The [rubric](bow_at_banff_lumped_calibration/RUBRIC.md) and [example memo](bow_at_banff_lumped_calibration/SOLUTION.md) accompany this activity.
+- **[Section 1.5 Guided Example: Parallel Execution of a Distributed Hydrologic Model](bow_at_banff_distributed_execution/EXAMPLE.md)** (75 minutes). Run a serial SUMMA-mizuRoute simulation, distribute the 52 GRUs across CPU cores, and compare runtime, speedup, and efficiency.
+- **[Section 1.6 Learning Activity: Parallel Calibration of a Lumped Hydrologic Model](bow_at_banff_lumped_calibration/ASSIGNMENT.md)** (150 minutes, including the memo). Use SUMMA and OSTRICH to compare calibration runtimes across worker counts and prepare one technical memo with a recommendation. The [rubric](bow_at_banff_lumped_calibration/RUBRIC.md) and [example memo](bow_at_banff_lumped_calibration/SOLUTION.md) accompany this activity.
 
 Much of the content in this repository is based on the original SUMMA parameter estimation workflows provided at https://github.com/CH-Earth/summa_calib, adapted for use in the HydroLearn HPC course and execution on the [virtual HPC cluster](https://github.com/tristanmontoya/vhpc-hydrotools).
 
-## Module learning objectives
+## Module Learning Objectives
 
 By the end of the module, learners will be able to:
 

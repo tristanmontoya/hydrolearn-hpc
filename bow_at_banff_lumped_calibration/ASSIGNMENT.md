@@ -1,4 +1,4 @@
-# Learning activity: Parallel calibration of a lumped hydrologic model
+# Learning Activity: Parallel Calibration of a Lumped Hydrologic Model
 
 ## 1.6.1 Activity Overview
 

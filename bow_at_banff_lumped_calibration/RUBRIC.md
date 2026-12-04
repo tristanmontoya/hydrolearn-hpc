@@ -1,4 +1,4 @@
-# Rubric: Parallel calibration of a lumped hydrologic model
+# Rubric: Parallel Calibration of a Lumped Hydrologic Model
 
 Use this rubric to assess solutions to [Parallel Calibration of a Lumped Hydrologic Model](ASSIGNMENT.md).
 

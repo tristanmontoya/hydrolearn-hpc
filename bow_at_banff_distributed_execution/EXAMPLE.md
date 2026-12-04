@@ -1,4 +1,4 @@
-# Guided example: Parallel execution of a distributed hydrologic model
+# Guided Example: Parallel Execution of a Distributed Hydrologic Model
 
 ## 1.5.1 Section Overview
 
@@ -56,7 +56,7 @@ The evaluation uses daily streamflow from October 1, 2003, to September 30, 2005
 
 Before implementing parallel execution, we first run the original serial workflow. This establishes a **baseline runtime** against which parallel performance can be evaluated.
 
-### 1. Access the modeling files
+### 1. Access the Modeling Files
 
 The activity uses the `hydrolearn-hpc` repository, which contains the modeling configuration, input data, and scripts required for this exercise.
 
@@ -88,7 +88,7 @@ Finally, navigate to the case study directory:
 cd bow_at_banff_distributed_execution
 ```
 
-### 2. Examine the serial workflow
+### 2. Examine the Serial Workflow
 
 Before running the model, let's examine the two scripts that control the workflow:
 
@@ -144,7 +144,7 @@ Together, the two scripts define a serial workflow in which one SUMMA process si
 
 **Key takeaway:** The Slurm submission script determines the computational resources allocated to the job, while the model execution script determines how those resources are used. Both scripts must be modified to implement parallel execution.
 
-### 3. Submit the serial simulation
+### 3. Submit the Serial Simulation
 
 Submit the workflow to Slurm using:
 
@@ -168,7 +168,7 @@ squeue -u "$USER" --Format=JobID,Name,StateCompact:4,TimeUsed:8,CPUsPerTask:12,N
 
 The one-core reference run took 4 minutes 48 seconds.
 
-### 4. Examine the simulation results
+### 4. Examine the Simulation Results
 
 Once the job finishes, substitute your job ID for `123456` and inspect its output and diagnostic files:
 
@@ -200,7 +200,7 @@ Read the row with the job ID alone. The serial reference run took `00:04:48`, or
 
 ## 1.5.4 Implementing Parallel Execution
 
-### 1. Determine available resources
+### 1. Determine Available Resources
 
 Inspect the CPU resources that Slurm can allocate:
 
@@ -210,7 +210,7 @@ sinfo -N -o "%N %P %c %t"
 
 The `-N` option prints one line per node. The `-o` option selects the output columns: `%N` is the node name, `%P` is the partition name, `%c` is the number of CPUs on the node, and `%t` is the node state. Use the `%c` values for the available nodes to identify the CPU cores that Slurm can allocate.
 
-### 2. Modify the workflow
+### 2. Modify the Workflow
 
 Convert the workflow to execute two GRU batches in parallel by replacing the full-domain SUMMA call with two background processes, each executing half of the GRUs.
 
@@ -242,7 +242,7 @@ Each `srun` command creates one Slurm job step within the job allocation, and th
 
 Last, save your changes. Press `Esc` to exit Insert mode, type `:wq`, and press `Enter` to save the file and exit `vi`.
 
-### 3. Modify the Slurm submission script
+### 3. Modify the Slurm Submission Script
 
 Update the Slurm submission script so the requested resources match the parallel workflow.
 
@@ -286,11 +286,11 @@ squeue -u "$USER"
 
 Wait for the two-core job to finish successfully. Record its elapsed time and check that the KGE' in `results/KGE.txt` matches your serial result. Repeat these checks for each core count before editing the scripts or submitting the next job, as each run writes to the same case directory and will overwrite previous output.
 
-### 4. Additional CPU core counts
+### 4. Additional CPU Core Counts
 
 Building on the completed serial (1-core) and 2-core runs, extend the scaling experiment to **4 and 8 CPU cores**, provided sufficient resources are available.
 
-**Configure the 4-core simulation**
+**Configure the 4-Core Simulation**
 
 Open the workflow script:
 
@@ -337,7 +337,7 @@ sbatch scripts/submit_run.sh
 
 Record the four-core job ID. Once the job finishes, record its elapsed time and check its KGE' before configuring the eight-core run.
 
-**Configure the 8-core simulation**
+**Configure the 8-Core Simulation**
 
 Using the same approach, independently modify both scripts to run SUMMA on eight CPU cores. Since the watershed contains 52 GRUs, dividing them among eight CPU cores gives 52/8 = 6.5 GRUs per core. Therefore, assign 6 GRUs to four cores and 7 GRUs to the remaining four cores to achieve an approximately balanced workload. Ensure that all 52 GRUs are simulated exactly once, without gaps or overlaps. Update the Slurm submission script to request eight tasks, with one CPU per task. Submit the eight-core job, record its elapsed time, and compare its KGE′ with your serial baseline.
 
@@ -349,7 +349,7 @@ In the reference runs, KGE′ was 0.895356 at every core count, as expected in a
 
 Use the runs you completed to evaluate how parallel execution affects computational performance.
 
-### 1. Retrieve simulation runtimes
+### 1. Retrieve Simulation Runtimes
 
 For each completed simulation, retrieve the requested CPU cores and wall-clock runtime from Slurm accounting. Use your own job ID. This example uses `123457` as a placeholder for the two-core run:
 
@@ -367,7 +367,7 @@ JobID           ReqCPUS    Elapsed
 
 Use the row with the job ID alone to record the requested CPU cores (`ReqCPUS`) and total runtime (`Elapsed`). Convert the elapsed time to seconds. The reference time of `00:03:09` is 189 seconds.
 
-### 2. Calculate speedup and strong-scaling efficiency
+### 2. Calculate Speedup and Strong-Scaling Efficiency
 
 Use the formulas from Section 1.3.4:
 
@@ -378,7 +378,7 @@ Here, $N$ represents the fixed workload (52 GRUs), $p$ is the requested number o
 
 The reference run took 288 seconds on one core and 189 seconds on two cores. The two-core speedup was $S_2(N) = 288/189 \approx 1.52$. Its strong-scaling efficiency was $E_2(N) = (288/189)/2 \approx 0.76$, or 76%.
 
-### 3. Compare results across CPU configurations
+### 3. Compare Results Across CPU Configurations
 
 Table 6 shows the measured reference results from the virtual cluster on a MacBook Air M4. Use the elapsed times from your own runs to calculate speedup and efficiency, then compare your results with the reference values.
 
@@ -391,7 +391,7 @@ Table 6 shows the measured reference results from the virtual cluster on a MacBo
 | 4         | 123         | 2.34    | 59%        |
 | 8         | 85          | 3.39    | 42%        |
 
-### 4. Interpret the results
+### 4. Interpret the Results
 
 In the reference runs, increasing the core count from four to eight reduced runtime from 123 to 85 seconds. Speedup relative to the one-core baseline increased from 2.34 to 3.39, and strong-scaling efficiency fell from 59% to 42%. Only the SUMMA batches run in parallel, so the time spent processing outputs, routing runoff, and calculating diagnostics limits the overall speedup. Launch overhead, competition for file access, and differences in runtime among GRUs may have further reduced the speedup.
 
@@ -403,7 +403,7 @@ In the SUMMA-mizuRoute workflow, the independence of GRU-level simulations provi
 
 Increasing the number of CPU cores does not necessarily produce proportional reductions in execution time. At higher core counts, parallel overhead and unequal workloads can reduce computational efficiency.
 
-**Key takeaways**
+**Key Takeaways**
 
 - Independent GRU simulations can be distributed across multiple CPU cores.
 - Parallel execution requires modifying both the modeling workflow and the Slurm resource configuration.
@@ -411,35 +411,6 @@ Increasing the number of CPU cores does not necessarily produce proportional red
 - Model outputs should be verified to ensure that computational optimization maintains consistent hydrologic results.
 
 The choice of how many cores to allocate for a given simulation depends on the scalability of the model, the available computational resources, and the specific goals of the study. Using this SUMMA-mizuRoute case as an example and supposing that eight cores are available, it would make sense to use all eight cores for a single simulation if the goal is to complete it as quickly as possible. For a sensitivity analysis or uncertainty study with many independent simulations, smaller allocations can make better use of the same available resources. Since the speedup is sublinear, running multiple simulations concurrently with smaller allocations can lead to higher overall throughput than using all available cores for a single simulation.
-
-<details>
-<summary>Reference configuration for the eight-core run</summary>
-
-Request eight tasks with one CPU per task in `scripts/submit_run.sh`. The following SUMMA job steps cover all 52 GRUs:
-
-```bash
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 1 6 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 7 6 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 13 6 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 19 6 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 25 7 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 32 7 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 39 7 -r never &
-srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 46 7 -r never &
-wait
-```
-
-</details>
-
-The [reference scaling plot](../figures/speedup_scaling_results.png) also shows measurements at intermediate core counts.
 
 ## 1.5.7 References
 

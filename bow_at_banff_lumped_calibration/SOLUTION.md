@@ -1,4 +1,4 @@
-# Example solution: Parallel calibration of a lumped hydrologic model
+# Example Solution: Parallel Calibration of a Lumped Hydrologic Model
 
 This memo summarizes the conversion of the Bow River at Banff lumped SUMMA calibration workflow from a serial dynamically dimensioned search (DDS) optimization workflow using OSTRICH to a Slurm and MPI workflow using the parallel DDS algorithm.
 
