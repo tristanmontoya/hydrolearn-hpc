@@ -1,4 +1,4 @@
-# Sample Solution: Parallel Calibration of a Lumped Hydrologic Model
+# Example Solution: Parallel Calibration of a Lumped Hydrologic Model
 
 This memo summarizes the conversion of the Bow River at Banff lumped SUMMA calibration workflow from a serial dynamically dimensioned search (DDS) optimization workflow using OSTRICH to a Slurm and MPI workflow using the parallel DDS algorithm.
 
@@ -6,7 +6,7 @@ The results reported in this memo were obtained on the [`vhpc-hydrotools`](https
 
 ## Serial Workflow
 
-The original workflow uses the serial DDS algorithm. In each iteration, OSTRICH proposes one candidate parameter set, `scripts/run_trial.sh` applies its parameter multipliers, SUMMA simulates streamflow, and the diagnostics script calculates the modified Kling-Gupta efficiency (KGE') over the aligned daily period from October 1, 2003, through September 30, 2005. OSTRICH uses the value written to `results/KGE.txt` to guide the search. These steps are repeated sequentially for a fixed number of iterations, and the best parameter set is archived at the end of the search. Requesting additional Slurm tasks for the serial `Ostrich` executable would not make the calibration faster. Slurm would reserve the requested resources, but the serial optimizer would still evaluate one candidate at a time.
+The original workflow uses the serial DDS algorithm. In each iteration, OSTRICH proposes one candidate parameter set, `scripts/run_trial.sh` applies its parameter multipliers, SUMMA simulates streamflow, and the diagnostics script calculates the modified Kling-Gupta efficiency (KGE') over the aligned daily period from October 1, 2003, through September 30, 2005. OSTRICH uses the value written to `results/KGE.txt` to guide the search. These steps are repeated sequentially for a fixed number of iterations, and the best parameter set is archived at the end of the search. Requesting additional Slurm tasks for the serial `Ostrich` executable would not make the calibration faster. Slurm reserves the requested resources, but the serial optimizer still evaluates one candidate at a time.
 
 A serial optimizer could still use a parallel model executable within each evaluation, or several independent serial calibrations could run concurrently with different random seeds or initial values. However, neither approach parallelizes the iterations of one DDS search. Parallelism across optimization iterations requires an algorithm that can evaluate multiple candidates at a time. The parallel DDS algorithm provides this capability by assigning independent model evaluations to MPI worker ranks under the management of a coordinator rank.
 
@@ -22,13 +22,15 @@ Keeping `RandomSeed 721734144` and `MaxIterations 40` fixed does not guarantee t
 
 ## Performance Evaluation
 
-We use the one-worker parallel DDS run as the scaling baseline so that every case uses the same optimizer and MPI launch pathway. This is an instructional comparison with a fixed 40-evaluation optimization budget, not strict strong scaling of an identical computational workload, because the parallel searches can evaluate different parameter sets with different execution costs. The speedup and efficiency are
+All runs in Table 7 use the parallel DDS algorithm. In the baseline run, a single worker evaluates one parameter set at a time. Each run has a budget of 40 evaluations, but runs with different worker counts can evaluate different parameter sets. Some parameter sets take longer to evaluate than others, so the total amount of computational work can vary across runs. The speedup and efficiency are
 
 $$
 S_p(N)=\frac{T_1(N)}{T_p(N)}, \qquad E_p(N)=\frac{S_p(N)}{p},
 $$
 
-where $p$ is the number of model-evaluation workers and $T_1(N)=1350\ \mathrm{s}$, corresponding to the one-worker case. The results are summarized in the following table:
+where $p$ is the number of model-evaluation workers and $T_1(N)=1350\ \mathrm{s}$, corresponding to the one-worker case. Table 7 summarizes the results.
+
+**Table 7.** Runtime, speedup, parallel efficiency, and best KGE' for the calibration runs.
 
 | Slurm Job ID | Total MPI Tasks | Model-Evaluation Workers | Best KGE' | Runtime (s) | Speedup | Parallel Efficiency |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -42,9 +44,9 @@ where $p$ is the number of model-evaluation workers and $T_1(N)=1350\ \mathrm{s}
 
 Adding model-evaluation workers substantially improves runtime through the four-worker case. Runtime decreases from 1350 seconds with one worker to 244 seconds with four workers, corresponding to a measured speedup of 5.53.
 
-The measured speedup is not consistently close to an ideal linear speedup. The three-worker case achieves a speedup of 2.78 compared with an ideal value of 3, whereas the seven-worker case achieves a speedup of 5.00 compared with an ideal value of 7. The apparent efficiencies above one in the two- and four-worker cases should not be interpreted as conclusive evidence of superlinear scaling. One possible explanation is that the evaluated parameter sets can have different model execution costs.
+The measured speedup is not consistently close to an ideal linear speedup. The three-worker case achieves a speedup of 2.78 compared with an ideal value of 3, whereas the seven-worker case achieves a speedup of 5.00 compared with an ideal value of 7. The apparent efficiencies above one for two, four, and five workers should not be interpreted as conclusive evidence of superlinear scaling. One possible explanation is that the evaluated parameter sets can have different model execution costs.
 
-Several factors limit parallel efficiency in this workflow. In OSTRICH, the coordinator performs serial search management work that can delay the dispatch of new candidates to workers. The coordinator also performs serial work at the end of the search, including rerunning the best parameter set to generate model output for archiving. Furthermore, launching MPI ranks and staging worker directories adds overhead, and concurrent workers contend for CPU and file system resources while reading and writing NetCDF files and diagnostics. Workers left idle due to load imbalance also reduce efficiency; even for an asynchronous algorithm, this can occur at the end of the search when there are fewer remaining candidates than workers, or when workers evaluate parameter sets with different execution costs. Finally, a fixed optimization budget of 40 evaluations provides progressively fewer evaluations per worker as the worker count increases.
+Several factors limit parallel efficiency in this workflow. In OSTRICH, the coordinator performs serial search management work that can delay the dispatch of new candidates to workers. Some coordinator-only work, including preserving the best result, remains serial after the worker evaluations finish. Furthermore, launching MPI ranks and staging worker directories adds overhead, and concurrent workers contend for CPU and file system resources while reading and writing NetCDF files and diagnostics. Workers left idle due to load imbalance also reduce efficiency; even for an asynchronous algorithm, this can occur at the end of the search when there are fewer remaining candidates than workers or when workers evaluate parameter sets with different execution costs. Finally, a fixed optimization budget of 40 evaluations provides progressively fewer evaluations per worker as the worker count increases.
 
 For these measurements, the practical saturation point appears to be four model-evaluation workers, or five total MPI tasks. The five-, six-, and seven-worker cases take 264, 254, and 270 seconds, respectively, compared with 244 seconds for four workers. Beyond four workers, additional overhead, resource contention, and load imbalance appear to outweigh the benefit of distributing evaluations among more workers.
 
@@ -52,13 +54,13 @@ For these measurements, the practical saturation point appears to be four model-
 
 Parallelizing the calibration workflow is valuable because it increases model evaluation throughput and shortens the turnaround time for calibration experiments. The scaling cases retain the same 40-evaluation optimization budget, but completing those evaluations sooner allows the group to run more independent calibrations, sensitivity studies, or other scenario analyses within a fixed time. Faster calibration also makes more complex models, larger watersheds, longer calibration periods, and larger parameter searches (e.g., using a larger iteration budget) feasible within practical time constraints.
 
-Each worker count should be given a separate Slurm job because this gives every case an explicit resource request, its own job ID and accounting record, and an isolated archive. A single allocation sized for the largest case would leave resources idle during smaller cases and obscure per-case elapsed times.
+Each worker count should be given a separate Slurm job because this gives every case an explicit resource request, its own job ID and accounting record, and an isolated archive. A single allocation sized for the largest case would leave resources idle during smaller cases.
 
-Varying the number of model-evaluation workers can produce different objective function values because the resulting pattern of concurrent evaluations changes which results inform the generation of later candidates. Since the 40-evaluation optimization budget remains fixed, adding workers will not necessarily improve the best KGE' value found. In this study, the best KGE' values range from 0.147019 to 0.591202 across the seven scaling cases. The highest KGE' is 0.591202 from the five-worker run, but this does not establish five workers as statistically better for calibration quality. Multiple calibrations with independent random seeds would be required to compare solution quality for different worker counts.
+Varying the number of model-evaluation workers can produce different objective function values because the resulting pattern of concurrent evaluations changes which results inform the generation of later candidates. Because the 40-evaluation optimization budget remains fixed, adding workers will not necessarily improve the best KGE' value found. In this study, the best KGE' values range from 0.147019 to 0.591202 across the seven scaling cases. The highest KGE' is 0.591202 from the five-worker run, but this does not establish five workers as statistically better for calibration quality. Multiple calibrations with independent random seeds would be required to compare solution quality for different worker counts.
 
-Although a fixed 40-evaluation budget is used across worker counts, the fact that different worker counts follow different search trajectories means that the total cost of the 40 evaluations can differ, as certain parameter sets can take longer to evaluate than others. As such, this study does not strictly measure strong scaling of a fixed workload, but rather the effect of worker count on the time to complete a fixed number of candidate evaluations, which can be viewed as a practical measure of throughput for the research group.
+Although a fixed 40-evaluation budget is used across worker counts, the fact that different worker counts follow different search trajectories means that the total cost of the 40 evaluations can differ because certain parameter sets can take longer to evaluate than others. As such, this study does not strictly measure strong scaling of a fixed workload but rather the effect of worker count on the time to complete a fixed number of candidate evaluations, which can be viewed as a practical measure of throughput for the research group.
 
-For future calibration studies, the group should perform a short scaling study on the target cluster to characterize the tradeoff between runtime and resource use, and to determine whether additional workers provide meaningful runtime reductions. For production calibration runs, the group should select a worker count based on these measured marginal gains, balancing the desire for faster turnaround against the need to use resources efficiently and, where relevant, to support multiple concurrent calibration studies.
+If we repeat this Bow River calibration with the same model configuration, 40-evaluation budget, and virtual cluster, four model-evaluation workers (five MPI tasks) would be a reasonable starting point. In our runs, four workers finished in 244 seconds, while seven took 270 seconds. For a different model, calibration case, or computing environment, we would repeat the timing comparison before choosing a worker count.
 
 ## Reproducibility Appendix
 
@@ -76,7 +78,7 @@ OstrichWarmStart no
 
 PreserveModelOutput no
 PreserveBestModel ./scripts/save_best.sh
-OnObsError	-999
+OnObsError  -999
 
 BeginFilePairs
 ostrich/multipliers.tpl ; ostrich/multipliers.txt
@@ -91,27 +93,27 @@ EndExtraDirs
 
 #Parameter/DV Specification
 BeginParams
-#parameter	init	lwr	upr	txInN  txOst 	txOut fmt
-k_soil_multp	1.000000	0.0716990	7.1698980	none	none	none	free
-theta_sat_multp	1.000000	0.8245610	1.5037590	none	none	none	free
-aquiferBaseflowExp_multp	1.000000	0.5000000	5.0000000	none	none	none	free
-aquiferBaseflowRate_multp	1.000000	0.0000000	1.0000000	none	none	none	free
-qSurfScale_multp	1.000000	0.0200000	2.0000000	none	none	none	free
-summerLAI_multp	1.000000	0.0033330	3.3333330	none	none	none	free
-frozenPrecipMultip_multp	1.000000	0.5000000	1.5000000	none	none	none	free
-routingGammaScale_multp	1.000000	0.1000000	10.0000000	none	none	none	free
-routingGammaShape_multp	1.000000	0.8000000	1.2000000	none	none	none	free
-Fcapil_multp	1.000000	0.1666670	1.6666670	none	none	none	free
-tempCritRain_multp	1.000000	0.9963390	1.0036610	none	none	none	free
-heightCanopyBottom_multp	1.000000	0.0000000	100.0000000	none	none	none	free
-windReductionParam_multp	1.000000	0.0000000	3.5714290	none	none	none	free
-vGn_n_multp	1.000000	0.6793480	2.0380430	none	none	none	free
-thickness_multp	1.000000	0.0526320	100.0000000	none	none	none	free
+#parameter  init    lwr upr txInN  txOst    txOut fmt
+k_soil_multp    1.000000    0.0716990   7.1698980   none    none    none    free
+theta_sat_multp 1.000000    0.8245610   1.5037590   none    none    none    free
+aquiferBaseflowExp_multp    1.000000    0.5000000   5.0000000   none    none    none    free
+aquiferBaseflowRate_multp   1.000000    0.0000000   1.0000000   none    none    none    free
+qSurfScale_multp    1.000000    0.0200000   2.0000000   none    none    none    free
+summerLAI_multp 1.000000    0.0033330   3.3333330   none    none    none    free
+frozenPrecipMultip_multp    1.000000    0.5000000   1.5000000   none    none    none    free
+routingGammaScale_multp 1.000000    0.1000000   10.0000000  none    none    none    free
+routingGammaShape_multp 1.000000    0.8000000   1.2000000   none    none    none    free
+Fcapil_multp    1.000000    0.1666670   1.6666670   none    none    none    free
+tempCritRain_multp  1.000000    0.9963390   1.0036610   none    none    none    free
+heightCanopyBottom_multp    1.000000    0.0000000   100.0000000 none    none    none    free
+windReductionParam_multp    1.000000    0.0000000   3.5714290   none    none    none    free
+vGn_n_multp 1.000000    0.6793480   2.0380430   none    none    none    free
+thickness_multp 1.000000    0.0526320   100.0000000 none    none    none    free
 EndParams
 
 BeginResponseVars
-#name	  filename					keyword		line	col	token
-KGE      ./results/KGE.txt;		OST_NULL	0		1  	 ' '
+#name     filename                  keyword     line    col token
+KGE      ./results/KGE.txt;     OST_NULL    0       1    ' '
 EndResponseVars
 
 BeginTiedRespVars
@@ -140,7 +142,7 @@ EndParallelDDSAlg
 
 Final Slurm launch script `run_ostrich.sh`:
 
-```sh
+```bash
 #!/usr/bin/env bash
 #SBATCH --job-name=bow-lumped-calib
 #SBATCH --ntasks=8
