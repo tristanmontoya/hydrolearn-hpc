@@ -69,7 +69,7 @@ fi
 log_step "run summa"
 mkdir -p "${summa_output_path}"
 rm -f "${summa_output_path}/${summa_out_file_prefix}"*
-"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}" -r never
+"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}"
 
 # Merge SUMMA outputs into one file for routing
 log_step "concatenate summa outputs"
