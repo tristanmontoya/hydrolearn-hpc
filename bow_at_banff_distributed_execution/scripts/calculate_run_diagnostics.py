@@ -62,7 +62,7 @@ def process_command_line() -> argparse.Namespace:
     )
     parser.add_argument(
         "--end-date",
-        default="2005-09-30",
+        default="2004-09-30",
         help="Last date included in the modified KGE calculation.",
     )
     parser.add_argument(

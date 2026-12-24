@@ -28,7 +28,13 @@ __pycache__/
 !**/model/forcing/4_SUMMA_input/CAN_05BB001_era5_distributed_2002_2009.nc
 !**/model/forcing/4_SUMMA_input/CAN_05BB001_lumped_2002_2009.nc
 
-# Local OSTRICH runtime output
+# Distributed SUMMA and mizuRoute runtime output
+bow_at_banff_distributed_execution/model/simulations/run1/
+bow_at_banff_distributed_execution/model_run.log
+bow_at_banff_distributed_execution/results/
+
+# Lumped SUMMA and OSTRICH runtime output
+bow_at_banff_lumped_calibration/model/simulations/run1/
 bow_at_banff_lumped_calibration/Ost*.txt
 bow_at_banff_lumped_calibration/model_run.log
 bow_at_banff_lumped_calibration/slurm-*.out

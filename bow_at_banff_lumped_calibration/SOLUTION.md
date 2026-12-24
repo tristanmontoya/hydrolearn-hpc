@@ -6,7 +6,7 @@ The results reported in this memo were obtained on the [`vhpc-hydrotools`](https
 
 ## Serial Workflow
 
-The original workflow uses the serial DDS algorithm. In each iteration, OSTRICH proposes one candidate parameter set, `scripts/run_trial.sh` applies its parameter multipliers, and SUMMA simulates streamflow. The first water year (October 1, 2002, through September 30, 2003) is spin-up. The diagnostics script calculates the modified Kling-Gupta efficiency (KGE') from daily streamflow over the calibration period (October 1, 2003, through September 30, 2005). OSTRICH uses the value written to `results/KGE.txt` to guide the search. These steps are repeated sequentially for a fixed number of iterations, and the best parameter set is archived at the end of the search. Requesting additional Slurm tasks for the serial `Ostrich` executable would not make the calibration faster. Slurm reserves the requested resources, but the serial optimizer still evaluates one candidate at a time.
+The original workflow uses the serial DDS algorithm. In each iteration, OSTRICH proposes one candidate parameter set, `scripts/run_trial.sh` applies its parameter multipliers, and SUMMA simulates streamflow. The first water year (October 1, 2002, through September 30, 2003) is a spin-up period. The diagnostics script calculates the modified Kling-Gupta efficiency (KGE') from daily streamflow averages taken over the calibration period (October 1, 2003, through September 30, 2005). OSTRICH uses the value written to `results/KGE.txt` to guide the search. These steps are repeated sequentially for a fixed number of iterations, and the best parameter set is archived at the end of the search. Requesting additional Slurm tasks for the serial `Ostrich` executable would not make the calibration faster. Slurm reserves the requested resources, but the serial optimizer still evaluates one candidate at a time.
 
 A serial optimizer could still use a parallel model executable within each evaluation, or several independent serial calibrations could run concurrently with different random seeds or initial values. However, neither approach parallelizes the iterations of one DDS search. Parallelism across optimization iterations requires an algorithm that can evaluate multiple candidates at a time. The parallel DDS algorithm provides this capability by assigning independent model evaluations to MPI worker ranks under the management of a coordinator rank.
 
@@ -22,7 +22,7 @@ Keeping `RandomSeed 721734144` and `MaxIterations 40` fixed does not guarantee t
 
 ## Performance Evaluation
 
-All runs in Table 7 use the parallel DDS algorithm. In the baseline run, a single worker evaluates one parameter set at a time. Each run has a budget of 40 evaluations, but runs with different worker counts can evaluate different parameter sets. Some parameter sets take longer to evaluate than others, so the total amount of computational work can vary across runs. The speedup and efficiency are
+All runs in Table 7 use the parallel DDS algorithm. In the baseline run, a single worker evaluates one parameter set at a time. Each run has a budget of 40 evaluations, but runs with different worker counts can evaluate different parameter sets. Some parameter sets take longer to evaluate than others, so the total computational work can vary across runs. The speedup and efficiency are
 
 $$
 S_p(N)=\frac{T_1(N)}{T_p(N)}, \qquad E_p(N)=\frac{S_p(N)}{p},

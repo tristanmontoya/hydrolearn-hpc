@@ -105,6 +105,6 @@ fi
 log_step "calculate diagnostics"
 "${python_exe}" "${diagnostics_script}" --sim-file "${route_merged_file}" \
     --obs-file "obs/obs_flow.CAN_05BB001.cfs.csv" --output-dir "results" \
-    --start-date "2003-10-01" --end-date "2005-09-30" --make-plot
+    --start-date "2003-10-01" --end-date "2004-09-30" --make-plot
 
 log_step "done with model run"

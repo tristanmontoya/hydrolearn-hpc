@@ -50,7 +50,7 @@ Figure 9 shows how the workflow combines the outputs from the parallel SUMMA sim
 
 To verify consistency between serial and parallel executions, simulated streamflow is evaluated against observations at the Banff gauge using the modified Kling-Gupta efficiency (KGE'; Kling et al., 2012), which ranges from −∞ to 1, with 1 indicating perfect agreement.
 
-The first water year (October 1, 2002, through September 30, 2003) is the spin-up period, which allows model states to adjust from their initial conditions. Only daily streamflow from the following two water years (October 1, 2003, through September 30, 2005) is used to calculate KGE'. The script `scripts/calculate_run_diagnostics.py` calculates KGE' and saves it to `results/KGE.txt` for comparison across different CPU core counts.
+The simulation covers the 2004 water year (October 1, 2003, through September 30, 2004). SUMMA starts from the saved model state at the end of September 30, 2003, so each run skips the spin-up period. The script `scripts/calculate_run_diagnostics.py` calculates KGE' using daily streamflow over the 2004 water year and saves it to `results/KGE.txt` for comparison across different CPU core counts.
 
 ## 1.5.3 Running the Serial Workflow
 
@@ -60,7 +60,7 @@ Before implementing parallel execution, we first run the original serial workflo
 
 The activity uses the `hydrolearn-hpc` repository, which contains the modeling configuration, input data, and scripts required for this exercise.
 
-If this is your first time using the [`vhpc-hydrotools` virtual cluster](https://github.com/tristanmontoya/vhpc-hydrotools), follow the setup and login instructions in [the virtual cluster setup guide](https://github.com/tristanmontoya/vhpc-hydrotools#usage).
+If this is your first time using the [virtual HPC cluster](https://github.com/tristanmontoya/vhpc-hydrotools), follow the setup and login instructions in [the virtual cluster setup guide](https://github.com/tristanmontoya/vhpc-hydrotools#usage).
 
 If you are returning to the virtual cluster, make sure Docker is running. To reconnect, run the following commands in a local terminal from your existing `vhpc-hydrotools` directory:
 
@@ -120,10 +120,10 @@ The script performs the following steps sequentially:
 The following is the key SUMMA execution command in the script:
 
 ```bash
-"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}" -r never
+"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}"
 ```
 
-The `-g` option takes two arguments: the first is the starting GRU index, and the second is the number of consecutive GRUs to simulate (*not* the final GRU index). The script reads `n_gru` as the length of the `gru` dimension in `model/settings/SUMMA/attributes.nc`; it equals 52 for this domain, so `-g 1 "${n_gru}"` simulates GRUs 1 through 52. Note `-g` specifies the *number of GRUs*, not the ending GRU index. The `-r` option sets how often SUMMA writes restart files; the workflow uses `-r never` to disable restart file output.
+The `-g` option takes two arguments: the first is the starting GRU index, and the second is the number of consecutive GRUs to simulate (*not* the final GRU index). The script reads `n_gru` as the length of the `gru` dimension in `model/settings/SUMMA/attributes.nc`. It equals 52 for this domain, so `-g 1 "${n_gru}"` simulates GRUs 1 through 52.
 
 **Next, display the Slurm submission script:**
 
@@ -166,7 +166,7 @@ You can monitor the job status using:
 squeue -u "$USER" --Format=JobID,Name,StateCompact:4,TimeUsed:8,CPUsPerTask:12,NodeList
 ```
 
-The one-core reference run took 4 minutes 48 seconds.
+The one-core reference run took 1 minute 56 seconds.
 
 ### 4. Examine the Simulation Results
 
@@ -178,7 +178,9 @@ cat slurm-bow-distributed-123456.err
 cat results/KGE.txt
 ```
 
-The output log ends with `done with model run` after the diagnostics finish. The serial reference run gave a KGE' of **0.895356**. Record your KGE' from `results/KGE.txt` for comparison with the parallel runs. Figure 10 shows the serial reference hydrograph.
+The output log ends with `done with model run` after the diagnostics finish. For the 2004 water year (October 2003 through September 2004), the serial reference run gave a KGE' of **0.907**, indicating strong overall agreement between simulated and observed daily streamflow. Figure 10 shows the serial reference hydrograph, which suggests that errors during different periods of the year may have partially compensated for one another.
+
+Record your KGE' from `results/KGE.txt` for comparison with the parallel runs.
 
 If you are using the virtual cluster and would like to view your own plot, open a second terminal on your computer and copy the PNG into your current folder:
 
@@ -186,7 +188,7 @@ If you are using the virtual cluster and would like to view your own plot, open 
 scp -P 2222 user@localhost:/workspace/hydrolearn-hpc/bow_at_banff_distributed_execution/results/obs_vs_sim.png .
 ```
 
-![Hydrograph comparing observed and simulated daily streamflow at Banff from October 2003 through September 2005.](results/obs_vs_sim.png)
+![Hydrograph comparing observed and simulated daily streamflow at Banff from October 2003 through September 2004.](example_results/obs_vs_sim.png)
 
 **Figure 10.** Observed and simulated daily streamflow at the Banff gauge for the serial reference run.
 
@@ -196,7 +198,7 @@ Use Slurm accounting to find the elapsed time for the whole job:
 sacct -j 123456 --format=JobID,ReqCPUS,Elapsed
 ```
 
-Read the row with the job ID alone. The serial reference run took `00:04:48`, or 288 seconds. Record your own elapsed time as the baseline for the parallel runs.
+Read the row with the job ID alone. The serial reference run took `00:01:56`, or 116 seconds. Record your own elapsed time as the baseline for the parallel runs.
 
 ## 1.5.4 Implementing Parallel Execution
 
@@ -223,16 +225,16 @@ vi scripts/run_SUMMA_mizuRoute.sh
 Second, locate the serial SUMMA call in `scripts/run_SUMMA_mizuRoute.sh`. Use the arrow keys to navigate to the following command:
 
 ```bash
-"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}" -r never
+"${summa_exe}" -m "${summa_filemanager}" -g 1 "${n_gru}"
 ```
 
 Third, press `i` to enter **Insert mode**. Delete the original command and replace it with:
 
 ```bash
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 1 26 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 1 26 &
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 27 26 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 27 26 &
 wait
 ```
 
@@ -302,13 +304,13 @@ Press `i` to enter Insert mode. Replace the two SUMMA execution commands with fo
 
 ```bash
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 1 13 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 1 13 &
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 14 13 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 14 13 &
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 27 13 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 27 13 &
 srun --ntasks=1 --exclusive \
-    "${summa_exe}" -m "${summa_filemanager}" -g 40 13 -r never &
+    "${summa_exe}" -m "${summa_filemanager}" -g 40 13 &
 wait
 ```
 
@@ -343,7 +345,7 @@ Using the same approach, independently modify both scripts to run SUMMA on eight
 
 Use the results from the core counts you were able to run to evaluate strong-scaling performance.
 
-In the reference runs, KGE′ was 0.895356 at every core count, as expected in a strong-scaling study where the same simulation is repeated with different numbers of CPU cores. Compare each run’s KGE′ with your serial baseline to check that the diagnostic stays consistent as you change the core count.
+In the reference runs, KGE′ was 0.907 at every core count, as expected in a strong-scaling study where the same simulation is repeated with different numbers of CPU cores. Compare each run's KGE′ with your serial baseline to check that the diagnostic stays consistent as you change the core count.
 
 ## 1.5.5 Evaluating Parallel Performance
 
@@ -362,10 +364,10 @@ The top-level row would look like this using the two-core reference runtime:
 ```text
 JobID           ReqCPUS    Elapsed
 ------------ ---------- ----------
-123457                2   00:03:09
+123457                2   00:01:04
 ```
 
-Use the row with the job ID alone to record the requested CPU cores (`ReqCPUS`) and total runtime (`Elapsed`). Convert the elapsed time to seconds. The reference time of `00:03:09` is 189 seconds.
+Use the row with the job ID alone to record the requested CPU cores (`ReqCPUS`) and total runtime (`Elapsed`). Convert the elapsed time to seconds. The reference time of `00:01:04` is 64 seconds.
 
 ### 2. Calculate Speedup and Strong-Scaling Efficiency
 
@@ -376,7 +378,7 @@ Use the formulas from Section 1.3.4:
 
 Here, $N$ represents the fixed workload (52 GRUs), $p$ is the requested number of CPU cores, $T_1(N)$ is the serial runtime, and $T_p(N)$ is the runtime using $p$ cores.
 
-The reference run took 288 seconds on one core and 189 seconds on two cores. The two-core speedup was $S_2(N) = 288/189 \approx 1.52$. Its strong-scaling efficiency was $E_2(N) = (288/189)/2 \approx 0.76$, or 76%.
+The reference run took 116 seconds on one core and 64 seconds on two cores. The two-core speedup was $S_2(N) = 116/64 \approx 1.81$. Its strong-scaling efficiency was $E_2(N) = (116/64)/2 \approx 0.91$, or 91%.
 
 ### 3. Compare Results Across CPU Configurations
 
@@ -386,14 +388,14 @@ Table 6 shows the measured reference results from the virtual cluster on a MacBo
 
 | CPU cores | Runtime (s) | Speedup | Efficiency |
 | ---: | ---: | ---: | ---: |
-| 1         | 288         | 1.00    | 100%       |
-| 2         | 189         | 1.52    | 76%        |
-| 4         | 123         | 2.34    | 59%        |
-| 8         | 85          | 3.39    | 42%        |
+| 1         | 116         | 1.00    | 100%       |
+| 2         | 64          | 1.81    | 91%        |
+| 4         | 36          | 3.22    | 81%        |
+| 8         | 19          | 6.11    | 76%        |
 
 ### 4. Interpret the Results
 
-In the reference runs, increasing the core count from four to eight reduced runtime from 123 to 85 seconds. Speedup relative to the one-core baseline increased from 2.34 to 3.39, and strong-scaling efficiency fell from 59% to 42%. Only the SUMMA batches run in parallel, so the time spent processing outputs, routing runoff, and calculating diagnostics limits the overall speedup. Launch overhead, competition for file access, and differences in runtime among GRUs may have further reduced the speedup.
+In the reference runs, increasing the core count from four to eight reduced runtime from 36 to 19 seconds. Speedup relative to the one-core baseline increased from 3.22 to 6.11, while strong-scaling efficiency decreased from 81% to 76%. This decrease in efficiency is consistent with Amdahl's law. Only the SUMMA batches run in parallel, while output processing, runoff routing, and diagnostic calculations run sequentially. Launch overhead, competition for file access, and differences in runtime among GRUs may have further reduced the speedup.
 
 ## 1.5.6 Practical Considerations and Key Takeaways
 

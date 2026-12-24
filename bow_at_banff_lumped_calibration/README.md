@@ -17,7 +17,7 @@ bow_at_banff_lumped_calibration/
 │   ├── forcing/
 │   ├── settings/SUMMA/
 │   ├── shapefiles/
-│   └── simulations/
+│   └── simulations/ (created during calibration)
 ├── obs/
 ├── ostrich/
 ├── output_archive/
@@ -53,7 +53,7 @@ SUMMA_EXE=/path/to/summa.exe \
 ./scripts/run_ostrich.sh
 ```
 
-The bundled example outputs in `model/simulations/`, `results/`, and `output_archive/` come from a run that continued through September 30, 2009, and used the same two-year calibration period.
+The bundled example outputs in `results/` and `output_archive/` come from a run that continued through September 30, 2009, and used the same two-year calibration period.
 
 During a run, `model_run.log` records calibration phases, previous `run1` outputs are removed for each trial, regenerated diagnostics are written to `results/`, and the best trial is written to `output_archive/`.
 
