@@ -152,9 +152,12 @@ def read_summa_streamflow(
                 raise ValueError("Runoff and HRU area dimensions do not match")
 
             streamflow = (runoff * area.values).sum(dim=runoff.dims[1])
+
+            # SUMMA timestamps daily means at the following midnight
+            dates = pd.to_datetime(runoff_dataset["time"].values) - pd.Timedelta(days=1)
             simulated = pd.DataFrame(
                 {"sim": streamflow.values},
-                index=pd.to_datetime(runoff_dataset["time"].values),
+                index=dates,
             )
 
     simulated.index.name = "time"

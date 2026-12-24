@@ -37,6 +37,9 @@ bow_at_banff_distributed_execution/results/
 bow_at_banff_lumped_calibration/model/simulations/run1/
 bow_at_banff_lumped_calibration/Ost*.txt
 bow_at_banff_lumped_calibration/model_run.log
+bow_at_banff_lumped_calibration/output_archive/
+bow_at_banff_lumped_calibration/results/
+bow_at_banff_lumped_calibration/scaling_archive_*/
 bow_at_banff_lumped_calibration/slurm-*.out
 bow_at_banff_lumped_calibration/ostrich_worker_*/
 

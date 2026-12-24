@@ -4,7 +4,7 @@
 
 **Estimated completion time:** 150 minutes, including writing the technical memo.
 
-In this activity, you will take the role of a **research computing specialist advising a hydrologic modeling group** on how to speed up calibration of a lumped hydrologic model for the Bow River watershed upstream of the Banff gauge (`CAN_05BB001`) in Alberta, Canada. You will run the serial calibration, parallelize it with Slurm and MPI, and use your scaling results to recommend how the group should run future calibration studies.
+In this activity, you will take the role of a **research computing specialist advising a hydrologic modeling group** on how to speed up calibration of a lumped hydrologic model for the Bow River watershed upstream of the Banff gauge (`05BB001`) in Alberta, Canada. You will run the serial calibration, parallelize it with Slurm and MPI, and use your scaling results to recommend how the group should run future calibration studies.
 
 The calibration workflow uses [SUMMA](https://github.com/CH-Earth/summa) (Structure for Unifying Multiple Modeling Alternatives) for hydrologic simulation and [OSTRICH](https://github.com/DOI-BOR/ostrich) (Optimization Software Toolkit for Research Involving Computational Heuristics) for model calibration.
 
@@ -22,7 +22,7 @@ Prepare one concise technical memo with your findings and recommendations as a M
 
 This activity assesses [module objectives 1, 2, and 3](../README.md#module-learning-objectives).
 
-The [assignment instructions](#162-assignment-instructions) describe what to include in each section. Use the [rubric](RUBRIC.md) to review your memo.
+See the [Assignment Instructions](#162-assignment-instructions) for what to include in each section of your memo, and use the [rubric](RUBRIC.md) to review your work.
 
 ## 1.6.2 Assignment Instructions
 
@@ -38,9 +38,9 @@ Figure 11 illustrates the serial calibration pattern: OSTRICH proposes one candi
 
 **Figure 11.** In serial calibration, the optimizer waits for the current model evaluation to finish before choosing the next parameter set.
 
-Each SUMMA trial starts with a one-year spin-up period (October 1, 2002, through September 30, 2003) to allow model states to adjust from their initial conditions. The next two water years (October 1, 2003, through September 30, 2005) then constitute the calibration period. Only daily streamflow from this period contributes to KGE', and the simulation stops on the last day of calibration.
+Each SUMMA trial starts with a one-year spin-up period (October 1, 2002, through September 30, 2003) to allow model states to adjust from their initial conditions. The next two water years (October 1, 2003, through September 30, 2005) then constitute the calibration period. Only daily streamflow from this period contributes to KGE′, and the simulation stops on the last day of calibration.
 
-Calibration seeks the parameter vector $\boldsymbol{\theta}^*$ that maximizes the modified Kling-Gupta efficiency (KGE') between the simulated streamflow $\mathbf{q}_s(\boldsymbol{\theta})$ and the observed streamflow $\mathbf{q}_o$ over the calibration period ([Kling et al., 2012](https://doi.org/10.1016/j.jhydrol.2012.01.011)):
+Calibration seeks the parameter vector $\boldsymbol{\theta}^*$ that maximizes the modified Kling-Gupta efficiency (KGE′) between the simulated streamflow $\mathbf{q}_s(\boldsymbol{\theta})$ and the observed streamflow $\mathbf{q}_o$ over the calibration period ([Kling et al., 2012](https://doi.org/10.1016/j.jhydrol.2012.01.011)):
 
 $$
 \boldsymbol{\theta}^* = \arg\max_{\boldsymbol{\theta} \in \boldsymbol{\Theta}}\, \mathrm{KGE}^{\prime}\!\left(\mathbf{q}_s(\boldsymbol{\theta}), \mathbf{q}_o\right).
@@ -76,7 +76,7 @@ cat scripts/run_trial.sh
 cat scripts/save_best.sh
 ```
 
-The file `ostIn.txt` defines the OSTRICH calibration workflow, which currently uses `ProgramType DDS`, meaning that the serial dynamically dimensioned search algorithm is used. The `ModelExecutable` line points to `scripts/run_trial.sh`, which runs the SUMMA model and writes the KGE' value to `results/KGE.txt`. OSTRICH formulates optimization problems as minimization problems, so `ostIn.txt` defines the negative of KGE' as the cost function and minimizes that value. This is equivalent to maximizing KGE'. The `PreserveBestModel` line points to `scripts/save_best.sh`, which copies the best trial parameter file and simulation output to the `output_archive/` directory.
+The file `ostIn.txt` defines the OSTRICH calibration workflow, which currently uses `ProgramType DDS`, meaning that the serial dynamically dimensioned search algorithm is used. The `ModelExecutable` line points to `scripts/run_trial.sh`, which runs the SUMMA model and writes the KGE′ value to `results/KGE.txt`. OSTRICH formulates optimization problems as minimization problems, so `ostIn.txt` defines the negative of KGE′ as the cost function and minimizes that value. This is equivalent to maximizing KGE′. The `PreserveBestModel` line points to `scripts/save_best.sh`, which copies the best trial parameter file and simulation output to the `output_archive/` directory.
 
 The `scripts/run_ostrich.sh` shell script runs the entire workflow. The serial executable reads `ostIn.txt` and performs the calibration. On the virtual cluster, use the case-sensitive name `Ostrich` when preparing the batch script:
 
@@ -87,7 +87,7 @@ set -euo pipefail
 Ostrich
 ```
 
-Your goal is to first run the unchanged serial calibration through Slurm, then modify the optimizer and launch the parallel calibration with Slurm and MPI. At this stage, focus on the structure of the serial workflow: OSTRICH chooses a candidate parameter set, `scripts/run_trial.sh` evaluates that candidate by running SUMMA and calculating KGE', and OSTRICH uses the result to choose the next candidate.
+Your goal is to first run the unchanged serial calibration through Slurm, then modify the optimizer and launch the parallel calibration with Slurm and MPI. At this stage, focus on the structure of the serial workflow: OSTRICH chooses a candidate parameter set, `scripts/run_trial.sh` evaluates that candidate by running SUMMA and calculating KGE′, and OSTRICH uses the result to choose the next candidate.
 
 Before changing the optimizer, run the serial workflow as a scheduled Slurm job. Do not run the calibration directly on the login or head node because even the serial calibration consumes shared resources for an extended period. Open `scripts/run_ostrich.sh` and modify it so that it remains a serial OSTRICH run, but is submitted through Slurm:
 
@@ -134,7 +134,7 @@ ls output_archive
 
 OSTRICH includes a parallel version of the DDS algorithm, which evaluates multiple candidate parameter sets at the same time. The parallel DDS algorithm uses MPI to distribute the model evaluations across multiple worker ranks. Each worker rank runs a separate instance of the SUMMA model with a different candidate parameter set, and the results are sent back to the coordinator rank, which manages the optimization process. We will now modify the serial workflow to use the parallel DDS algorithm.
 
-Figure 12 illustrates the asynchronous parallel DDS workflow used in this exercise. The coordinator dispatches candidate parameter sets to available workers, and each worker independently executes `scripts/run_trial.sh` to run the lumped SUMMA model and calculate KGE'. When a worker completes an evaluation, the coordinator incorporates the returned objective function value into the search and, if the evaluation budget is not exhausted, dispatches a new candidate to that worker without waiting for the other workers to finish their current evaluations:
+Figure 12 illustrates the asynchronous parallel DDS workflow used in this exercise. The coordinator dispatches candidate parameter sets to available workers, and each worker independently executes `scripts/run_trial.sh` to run the lumped SUMMA model and calculate KGE′. When a worker completes an evaluation, the coordinator incorporates the returned objective function value into the search and, if the evaluation budget is not exhausted, dispatches a new candidate to that worker without waiting for the other workers to finish their current evaluations:
 
 ![Illustration of a typical asynchronous parallel hydrologic model calibration workflow.](../figures/calibration_lumped_async.png)
 
@@ -195,7 +195,7 @@ UseInitialParamValues
 EndParallelDDSAlg
 ```
 
-`MaxIterations 40` sets the search evaluation budget. OSTRICH may perform additional model execution or output-preservation work after the search, so the total number of model invocations may be slightly greater than this value.
+`MaxIterations 40` sets the evaluation budget to 40. OSTRICH may perform additional model execution or output-preservation work after the search, so the total number of model invocations may be slightly greater than this value.
 
 Before choosing the largest worker count, inspect the CPU resources that Slurm can allocate:
 
@@ -297,7 +297,7 @@ Based on the Slurm accounting output and the per-job archives, create a table wi
 - Slurm job ID
 - Total MPI tasks
 - Number of model-evaluation workers (`NTasks - 1`)
-- Best KGE' value from the `output_archive/KGE.txt` file
+- Best KGE′ value from the `output_archive/KGE.txt` file
 - Wall-clock runtime (`Elapsed`)
 - Speedup relative to the one-worker case
 - Parallel efficiency
@@ -307,7 +307,7 @@ Use the following formulas to compute the speedup and parallel efficiency:
 - Speedup relative to the one-worker case: $S_p(N) = T_1(N) / T_p(N)$
 - Parallel efficiency with respect to model-evaluation workers: $E_p(N) = S_p(N) / p$
 
-Following the notation introduced in Section 1.3.4, $N$ is the fixed budget of 40 search evaluations, $p$ is the number of model-evaluation workers, and $T_p(N)$ is the runtime with $p$ workers. Use the one-worker run, $T_1(N)$, as the baseline. The coordinator occupies one additional MPI task.
+Following the notation introduced in Section 1.3.4, $N$ is the fixed evaluation budget of 40, $p$ is the number of model-evaluation workers, and $T_p(N)$ is the runtime with $p$ workers. The coordinator occupies one additional MPI task. To ensure that all runs in the scaling table use the same optimization algorithm, use the one-worker parallel DDS runtime, $T_1(N)$, as the baseline. Exclude the original serial DDS run from the table.
 
 **Deliverable:** the *Performance Evaluation* section of your memo must report the Slurm job IDs, the scaling table, speedup values, and parallel efficiency values. It must also address the following questions:
 
@@ -324,8 +324,8 @@ Use your scaling results and understanding of the workflow structure to recommen
 
 - What is the practical value of parallelizing this calibration workflow, and how might the hydrologic modeling research group benefit from using this capability in their work?
 - Why should the different worker counts be submitted as separate Slurm jobs rather than as a single job that runs multiple worker counts in sequence?
-- Did the best KGE' vary across worker counts in your runs? Explain how changing the number of workers can change which parameter sets the optimizer evaluates. What does this mean for your comparison of runtimes?
-- For another calibration on the same system with the same search budget, how many model-evaluation workers would you recommend? Compare two worker counts from your scaling table and explain whether the difference in elapsed time justifies requesting the additional cores.
+- Did the best KGE′ vary across worker counts in your runs? Explain how changing the number of workers can change which parameter sets the optimizer evaluates. What does this mean for your comparison of runtimes?
+- For another calibration on the same system with the same evaluation budget, how many model-evaluation workers would you recommend? Compare two worker counts from your scaling table and explain whether the difference in elapsed time justifies requesting the additional cores.
 
 ### Reproducibility Appendix
 
