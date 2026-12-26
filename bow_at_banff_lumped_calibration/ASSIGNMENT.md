@@ -2,7 +2,7 @@
 
 ## 1.6.1 Activity Overview
 
-**Estimated completion time:** 150 minutes, including writing the technical memo.
+**Estimated completion time:** 120 minutes, including writing the technical memo. You can draft the memo while the calibration jobs run.
 
 In this activity, you will take the role of a **research computing specialist advising a hydrologic modeling group** on how to speed up calibration of a lumped hydrologic model for the Bow River watershed upstream of the Banff gauge (`05BB001`) in Alberta, Canada. You will run the serial calibration, parallelize it with Slurm and MPI, and use your scaling results to recommend how the group should run future calibration studies.
 

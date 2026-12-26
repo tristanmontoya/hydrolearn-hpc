@@ -2,7 +2,7 @@
 
 ## 1.5.1 Section Overview
 
-**Estimated completion time:** 75 minutes, using the cluster already set up in Section 1.4 ([virtual cluster usage instructions](https://github.com/tristanmontoya/vhpc-hydrotools#usage)).
+**Estimated completion time:** 60 minutes, using the cluster already set up in Section 1.4 ([virtual cluster usage instructions](https://github.com/tristanmontoya/vhpc-hydrotools#usage)).
 
 This section demonstrates how to implement **domain parallelism** in a distributed hydrologic modeling workflow using the SUMMA hydrologic model coupled with the mizuRoute river routing model. Through a real-world watershed example, learners will run a serial simulation, modify the workflow for parallel execution using Slurm, and evaluate computational performance using different numbers of CPU cores.
 
