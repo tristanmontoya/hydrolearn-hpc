@@ -54,6 +54,8 @@ From the login node, return to the `hydrolearn-hpc` directory you used in Sectio
 cd /workspace/hydrolearn-hpc
 ```
 
+If you skipped Section 1.5 and are reusing an older virtual cluster workspace, follow the update instructions in [Section 1.5.3](../bow_at_banff_distributed_execution/EXAMPLE.md#153-running-the-serial-workflow) before continuing.
+
 If you need to clone `hydrolearn-hpc` on another Slurm cluster, first change to a shared directory where your jobs can read and write files, then run the following commands:
 
 ```bash
@@ -297,7 +299,7 @@ Based on the Slurm accounting output and the per-job archives, create a table wi
 - Slurm job ID
 - Total MPI tasks
 - Number of model-evaluation workers (`NTasks - 1`)
-- Best KGE′ value from the `output_archive/KGE.txt` file
+- Best KGE′ value from `scaling_archive_<job_id>/output_archive/KGE.txt` for that job
 - Wall-clock runtime (`Elapsed`)
 - Speedup relative to the one-worker case
 - Parallel efficiency

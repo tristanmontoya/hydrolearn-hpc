@@ -75,6 +75,14 @@ Once you are on the virtual login node, enter the course checkout in the shared 
 cd /workspace/hydrolearn-hpc
 ```
 
+If your workspace still contains files from an earlier version of the course, update the checkout before editing the scripts. Restarting the cluster preserves the files in `/workspace`. From `/workspace/hydrolearn-hpc`, run:
+
+```bash
+git pull --ff-only origin main
+```
+
+If Git reports conflicting local changes, keep your existing directory under a different name and clone a fresh copy into `/workspace/hydrolearn-hpc`.
+
 If you are using another Slurm cluster, clone the repository into a shared directory accessible from the login and compute nodes:
 
 ```bash
