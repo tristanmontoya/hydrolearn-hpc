@@ -38,7 +38,7 @@ Figure 11 illustrates the serial calibration pattern: OSTRICH proposes one candi
 
 **Figure 11.** In serial calibration, the optimizer waits for the current model evaluation to finish before choosing the next parameter set.
 
-Each SUMMA trial starts with a one-year spin-up period (October 1, 2002, through September 30, 2003) to allow model states to adjust from their initial conditions. The next two water years (October 1, 2003, through September 30, 2005) then constitute the calibration period. Only daily streamflow from this period contributes to KGE′, and the simulation stops on the last day of calibration.
+Each SUMMA trial includes a one-year spin-up period from October 1, 2002, through September 30, 2003. The next two water years (October 1, 2003, through September 30, 2005) then constitute the calibration period. Only daily streamflow from this period contributes to KGE′, and the simulation stops on the last day of calibration.
 
 Calibration seeks the parameter vector $\boldsymbol{\theta}^*$ that maximizes the modified Kling-Gupta efficiency (KGE′) between the simulated streamflow $\mathbf{q}_s(\boldsymbol{\theta})$ and the observed streamflow $\mathbf{q}_o$ over the calibration period ([Kling et al., 2012](https://doi.org/10.1016/j.jhydrol.2012.01.011)):
 
